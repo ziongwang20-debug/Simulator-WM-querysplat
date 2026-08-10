@@ -47,6 +47,10 @@ def parse_args():
     parser.add_argument("--config", required=True)
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument(
+        "--vggt-checkpoint",
+        help="Override the VGGT-Omega checkpoint path declared by the YAML config.",
+    )
+    parser.add_argument(
         "--category",
         choices=("custom",),
         default="custom",
@@ -197,6 +201,8 @@ def main():
     validate_args(args, tto_steps, thresholds)
 
     options = load_options_yaml(args.config)
+    if args.vggt_checkpoint:
+        options = options.evolve(vggt_checkpoint=os.path.abspath(args.vggt_checkpoint))
     image_paths = list_input_images(args.input_folder)
     options = options.evolve(num_input_views=len(image_paths))
     images = preprocess_images(image_paths, options)
